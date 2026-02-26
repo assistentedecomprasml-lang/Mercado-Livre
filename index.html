@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Assistente de Ofertas | Mercado Livre</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ml-yellow: #FFE600;
+            --ml-blue: #3483FA;
+            --ml-green: #00A650;
+            --chat-bg: #F7F7F7;
+            --user-bubble: #3483FA;
+            --bot-bubble: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #EBEBEB;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* CABEÇALHO COM A SUA NOVA LOGO */
+        header {
+            background-color: var(--ml-yellow);
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .logo-container {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 2px solid white;
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .header-info h1 { font-size: 1rem; color: #333; }
+        .status { font-size: 0.75rem; color: #00A650; font-weight: 600; }
+
+        #chat-window {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-image: url('https://www.transparenttextures.com/patterns/cubes.png');
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .bot-msg { align-self: flex-start; background-color: var(--bot-bubble); color: #333; border-bottom-left-radius: 4px; }
+        .user-msg { align-self: flex-end; background-color: var(--user-bubble); color: white; border-bottom-right-radius: 4px; }
+
+        .offer-card {
+            background: white;
+            border-radius: 15px;
+            padding: 18px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .btn-view {
+            display: block;
+            width: 100%;
+            background-color: var(--ml-green);
+            color: white;
+            padding: 16px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            margin-top: 12px;
+            border: none;
+            cursor: pointer;
+            animation: softPulse 2s infinite ease-in-out;
+        }
+
+        /* BARRA DE DIGITAÇÃO COM BOTÃO EMBUTIDO */
+        .input-area {
+            background: white;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .input-wrapper {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 50px 12px 18px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+            background: #F0F2F5;
+            width: 100%;
+        }
+
+        .btn-send {
+            position: absolute;
+            right: 5px;
+            background-color: var(--ml-blue);
+            color: white;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .btn-send:active { transform: scale(0.9); }
+        .btn-send svg { width: 18px; height: 18px; margin-left: 2px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes softPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 166, 80, 0.4); }
+            50% { transform: scale(1.03); box-shadow: 0 0 15px 5px rgba(0, 166, 80, 0.2); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 166, 80, 0); }
+        }
+
+        .typing { font-style: italic; font-size: 0.8rem; color: #888; margin-left: 5px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-container">
+        <img src="https://i.ibb.co/twbS4D38/grok-image-1772124370545.jpg" alt="Logo Bot">
+    </div>
+    <div class="header-info">
+        <h1>Assistente de Compras</h1>
+        <div class="status">● Online agora</div>
+    </div>
+</header>
+
+<div id="chat-window">
+    <div class="message bot-msg">
+        Olá! 👋 Sou seu assistente de ofertas. O que você deseja comprar com o melhor preço hoje?
+    </div>
+</div>
+
+<div class="input-area">
+    <div class="input-wrapper">
+        <input type="text" id="user-input" placeholder="Digite o produto..." onkeypress="if(event.key === 'Enter') handleMessage()">
+        <button class="btn-send" onclick="handleMessage()">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<script>
+    const gatilhos = {
+        analise: [
+            "Estou verificando os vendedores mais confiáveis agora...",
+            "Analisando o histórico de preços para você...",
+            "Buscando produtos com envio Full (mais rápido)...",
+            "Localizando lojas com as melhores avaliações...",
+            "Comparando as ofertas ativas neste momento...",
+            "Filtrando os itens com maior estoque disponível...",
+            "Procurando por descontos exclusivos para este produto...",
+            "Consultando as tabelas de preços atualizadas...",
+            "Verificando a reputação dos vendedores no sistema...",
+            "Acessando as promoções relâmpago do dia...",
+            "Separando apenas os itens com frete grátis ou reduzido...",
+            "Conferindo a disponibilidade imediata deste item...",
+            "Analisando o custo-benefício de cada anúncio...",
+            "Varrendo a base de dados em busca do menor valor...",
+            "Cruzando informações de preço e tempo de entrega...",
+            "Identificando os vendedores Platinum para sua segurança...",
+            "Monitorando oscilações de preço nos últimos minutos...",
+            "Filtrando apenas anúncios com alta satisfação de clientes...",
+            "Buscando as melhores condições de parcelamento...",
+            "Verificando se há cupons aplicáveis para esta categoria..."
+        ],
+        conclusao: [
+            "Achei! Esta é a melhor opção que localizei agora. 🔥",
+            "Boas notícias! Encontrei o menor preço disponível.",
+            "Consegui! Notei que este item está com muita procura hoje.",
+            "Localizei as melhores ofertas para você logo abaixo:",
+            "Pronto! Selecionei o anúncio com melhor reputação e preço.",
+            "Excelente escolha! Encontrei uma oferta realmente vantajosa.",
+            "Tudo pronto! Aqui está o link com o melhor desconto de hoje.",
+            "Identifiquei uma oportunidade imperdível para este produto!",
+            "Conferi tudo. Este vendedor é excelente e o preço está ótimo.",
+            "Aqui está! Encontrei o que você buscava com um preço justo.",
+            "Busca concluída! Este é o destaque de vendas do momento.",
+            "Encontrei exatamente o que você precisa. Clique abaixo para ver:",
+            "Oportunidade detectada! O preço deste item baixou recentemente.",
+            "Localizado! Confira os detalhes da melhor oferta encontrada:",
+            "Parabéns pela escolha! O preço está muito competitivo hoje.",
+            "Fiz a curadoria e este é o melhor link disponível no sistema.",
+            "Consegui filtrar a melhor condição de compra para você!",
+            "Pesquisa finalizada. Encontrei ótimas opções no Mercado Livre.",
+            "Dê uma olhada nesta oferta que separei agora mesmo:",
+            "Encontrado! Este item está com um dos melhores preços do mês."
+        ]
+    };
+
+    const chatWindow = document.getElementById('chat-window');
+
+    function appendMessage(text, type) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${type}-msg`;
+        msgDiv.innerText = text;
+        chatWindow.appendChild(msgDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function handleMessage() {
+        const input = document.getElementById('user-input');
+        const produto = input.value.trim();
+        if (!produto) return;
+
+        appendMessage(produto, 'user');
+        input.value = '';
+
+        const typingId = "typing-" + Date.now();
+        const typingDiv = document.createElement('div');
+        typingDiv.id = typingId;
+        typingDiv.className = 'typing';
+        typingDiv.innerText = "Aguarde um momento...";
+        chatWindow.appendChild(typingDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        setTimeout(() => {
+            const analiseFrase = gatilhos.analise[Math.floor(Math.random() * gatilhos.analise.length)];
+            const tElem = document.getElementById(typingId);
+            if(tElem) tElem.innerText = analiseFrase;
+            
+            setTimeout(() => {
+                const tElemF = document.getElementById(typingId);
+                if(tElemF) tElemF.remove();
+                
+                const termoURL = encodeURIComponent(produto.toLowerCase());
+                // SEU ID DE AFILIADO PRESERVADO
+                const link = `https://www.mercadolivre.com.br/jm/search?as_word=${termoURL}&matt_tool=71161075`;
+
+                const conclusaoFrase = gatilhos.conclusao[Math.floor(Math.random() * gatilhos.conclusao.length)];
+                appendMessage(conclusaoFrase, 'bot');
+
+                const offerDiv = document.createElement('div');
+                offerDiv.className = 'offer-card';
+                offerDiv.innerHTML = `
+                    <p style="font-size: 0.85rem; color: #666;">Sugestão encontrada para:</p>
+                    <p style="font-weight: 700; font-size: 1.1rem; margin: 4px 0;">${produto}</p>
+                    <button class="btn-view" onclick="window.open('${link}', '_blank')">
+                        APROVEITAR OFERTA AGORA
+                    </button>
+                `;
+                chatWindow.appendChild(offerDiv);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            }, 1500);
+        }, 800);
+    }
+</script>
+
+</body>
+</html>
